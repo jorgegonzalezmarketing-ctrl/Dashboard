@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard de Jorge</title>
+    <meta name="description" content="Dashboard personal de gestión de tareas, hábitos y métricas.">
+    <!-- PWA configuration -->
+    <link rel="manifest" href="./pwa/manifest.json">
+    <link rel="apple-touch-icon" href="./pwa/assets/icon.svg">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="./styles/main.css">
+    <link rel="stylesheet" href="./styles/components.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <span class="logo-text">Mi Panel</span>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Resumen</span>
+                </li>
+                <li class="nav-item" data-view="tasks">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Tareas</span>
+                </li>
+                <li class="nav-item" data-view="habits">
+                    <i class="fa-solid fa-leaf"></i>
+                    <span>Hábitos</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <div class="user-profile">
+                    <div class="avatar">J</div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="mobile-menu-btn icon-btn d-none">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+                <h1 id="view-title">Resumen</h1>
+                <div class="topbar-actions">
+                    <span id="current-date" class="date-display">...</span>
+                </div>
+            </header>
+
+            <!-- Views Container -->
+            <div class="views-wrapper">
+                
+                <!-- Dashboard View -->
+                <section id="view-dashboard" class="view active">
+                    <div class="dashboard-grid">
+                        <!-- Summary Cards -->
+                        <div class="summary-cards">
+                            <div class="card stat-card">
+                                <div class="stat-icon text-primary"><i class="fa-solid fa-check-circle"></i></div>
+                                <div class="stat-info">
+                                    <h3>Completadas</h3>
+                                    <p class="stat-value" id="stat-tasks-done">0</p>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon text-success"><i class="fa-solid fa-fire"></i></div>
+                                <div class="stat-info">
+                                    <h3>Rachas Activas</h3>
+                                    <p class="stat-value" id="stat-habits-streak">0</p>
+                                </div>
+                            </div>
+                            <div class="card stat-card">
+                                <div class="stat-icon text-warning"><i class="fa-solid fa-clock"></i></div>
+                                <div class="stat-info">
+                                    <h3>Pendientes</h3>
+                                    <p class="stat-value" id="stat-tasks-pending">0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Today's Tasks Widget -->
+                        <div class="card widget overflow-hidden">
+                            <div class="widget-header">
+                                <h2>Prioridad de Hoy</h2>
+                                <button class="btn btn-sm btn-ghost" onclick="app.navigate('tasks')">Ver todas</button>
+                            </div>
+                            <div class="widget-content" id="widget-tasks-list">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Habits Progress Widget -->
+                        <div class="card widget">
+                            <div class="widget-header">
+                                <h2>Hábitos Diarios</h2>
+                            </div>
+                            <div class="widget-content" id="widget-habits-list">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tasks View -->
+                <section id="view-tasks" class="view">
+                    <div class="tasks-header">
+                        <div class="filters">
+                            <button class="filter-btn active" data-filter="all">Todas</button>
+                            <button class="filter-btn" data-filter="pending">Pendientes</button>
+                            <button class="filter-btn" data-filter="in-progress">En Progreso</button>
+                            <button class="filter-btn" data-filter="completed">Completadas</button>
+                        </div>
+                    </div>
+
+                    <!-- Kanban Board -->
+                    <div class="kanban-board">
+                        <div class="kanban-column" data-status="pending">
+                            <div class="column-header">
+                                <h3>Pendientes <span class="badge" id="count-pending">0</span></h3>
+                            </div>
+                            <div class="column-content dropzone" id="col-pending"></div>
+                        </div>
+                        <div class="kanban-column" data-status="in-progress">
+                            <div class="column-header">
+                                <h3>En Progreso <span class="badge" id="count-inprogress">0</span></h3>
+                            </div>
+                            <div class="column-content dropzone" id="col-inprogress"></div>
+                        </div>
+                        <div class="kanban-column" data-status="completed">
+                            <div class="column-header">
+                                <h3>Completadas <span class="badge" id="count-completed">0</span></h3>
+                            </div>
+                            <div class="column-content dropzone" id="col-completed"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Habits View -->
+                <section id="view-habits" class="view">
+                    <div class="habits-container">
+                        <div class="habits-header card">
+                            <h2>Mis Hábitos</h2>
+                            <button class="btn btn-primary" id="btn-add-habit">
+                                <i class="fa-solid fa-plus"></i> Nuevo Hábito
+                            </button>
+                        </div>
+                        <div class="habits-grid" id="habits-main-list">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Floating Action Button for Mobile -->
+        <button class="fab" id="main-fab" aria-label="Add Task">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+
+        <!-- Add Task Modal -->
+        <div class="modal-overlay" id="task-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2 id="task-modal-title">Nueva Tarea</h2>
+                    <button class="icon-btn close-modal"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="task-form">
+                        <input type="hidden" id="task-id">
+                        <div class="form-group">
+                            <label for="task-title">Título</label>
+                            <input type="text" id="task-title" required placeholder="¿Qué necesitas hacer?">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="task-priority">Prioridad</label>
+                                <select id="task-priority">
+                                    <option value="low">Baja</option>
+                                    <option value="medium" selected>Media</option>
+                                    <option value="high">Alta</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="task-status">Estado</label>
+                                <select id="task-status">
+                                    <option value="pending" selected>Pendiente</option>
+                                    <option value="in-progress">En Progreso</option>
+                                    <option value="completed">Completada</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-ghost close-modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Tarea</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Habit Modal -->
+        <div class="modal-overlay" id="habit-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2 id="habit-modal-title">Nuevo Hábito</h2>
+                    <button class="icon-btn close-modal"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="habit-form">
+                        <div class="form-group">
+                            <label for="habit-name">Nombre del Hábito</label>
+                            <input type="text" id="habit-name" required placeholder="ej. Leer 20 páginas, Beber agua">
+                        </div>
+                        <div class="form-group">
+                            <label>Icono</label>
+                            <div class="icon-selector" id="habit-icon-selector">
+                                <i class="fa-solid fa-book active" data-icon="fa-book"></i>
+                                <i class="fa-solid fa-droplet" data-icon="fa-droplet"></i>
+                                <i class="fa-solid fa-person-running" data-icon="fa-person-running"></i>
+                                <i class="fa-solid fa-brain" data-icon="fa-brain"></i>
+                                <i class="fa-solid fa-laptop-code" data-icon="fa-laptop-code"></i>
+                                <i class="fa-solid fa-sun" data-icon="fa-sun"></i>
+                            </div>
+                            <input type="hidden" id="habit-icon" value="fa-book">
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-ghost close-modal">Cancelar</button>
+                            <button type="submit" class="btn btn-success">Crear Hábito</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script type="module" src="./js/store.js"></script>
+    <script src="./js/tasks.js"></script>
+    <script src="./js/habits.js"></script>
+    <script src="./js/app.js"></script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./pwa/sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.error('SW error', err));
+            });
+        }
+    </script>
+</body>
+</html>
